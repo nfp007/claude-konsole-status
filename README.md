@@ -10,6 +10,7 @@ Claude Code session status in KDE Konsole tab titles and Plasma notifications.
 | Finished (`Stop`) | `✳ ✅ topic` | `✳ ✅ name`, line added |
 | Permission prompt | `✳ ❗ topic` | `✳ ❗ name`, line added |
 | Question (`AskUserQuestion`, other notification types) | `✳ ❓ topic` | `✳ ❓ name`, line added |
+| Tab viewed (after ✅/❗/❓) | unchanged until left | closed, history cleared |
 | Tab viewed, then left | `✳ 💤 topic` | — |
 | Session start | `✳ 💤 topic` | — |
 | Idle 60 s (`idle_prompt`) | no change | — |
@@ -43,7 +44,7 @@ KDE Plasma 6 (KWin scripting, notification server), Konsole, `qdbus6`, `jq`, `no
 - Sets the session's tab title over Konsole D-Bus: `setTabTitleFormat`, plus `setTitle` so the change shows at once. Konsole otherwise applies a new format only on its ~2 s refresh.
 - One background worker per tab (`$XDG_RUNTIME_DIR/claude-tab-status/<tab>.pid` = `pid:mode`):
   - `spin` rotates the frame.
-  - `watch` holds ✅/❗/❓ until the tab has been viewed and left, then sets 💤.
+  - `watch` holds ✅/❗/❓ until the tab has been viewed and left, then sets 💤. The first view also runs `notify.sh close` for the session.
 - Claude's own terminal title (`%w`) is not used: its prefix varies (`✳`, `◐`/`◑`, empty).
 
 `hooks/notify.sh` (notifications), state in `$XDG_RUNTIME_DIR/claude-notify/<session_id>.*`:

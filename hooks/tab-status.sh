@@ -3,6 +3,7 @@
 # Usage: tab-status.sh working|attention|done|idle|end|notify  (hook JSON on stdin)
 # Title is always "✳ <status> <topic>" (fixed layout, Claude icon first):
 #   working   -> worker rotates status ◐◓◑◒ once per second
+#   (first look at the tab in watch mode also closes the session's notification: notify.sh close)
 #   attention -> ❗ (permission), question -> ❓, done -> ✅; held until the user has looked at the tab and
 #                left it again, then 💤 (worker watches focus once per second)
 #   idle      -> 💤 (session start)
@@ -51,7 +52,7 @@ viewing() {
 
 # Background worker: runs while its Claude process lives and the pid file names it.
 if [[ "${1:-}" == _worker ]]; then
-  mode=$2 claude_pid=$3 transcript=$4 cwd=$5
+  mode=$2 claude_pid=$3 transcript=$4 cwd=$5 session=${6:-}
   me="$$:$mode"
   alive() { kill -0 "$claude_pid" 2>/dev/null && [[ "$(cat "$PIDF" 2>/dev/null)" == "$me" ]]; }
   frames=(◐ ◓ ◑ ◒)
@@ -64,6 +65,10 @@ if [[ "${1:-}" == _worker ]]; then
         ;;
       watch)
         if viewing; then
+          # First look at the tab: the session's desktop notification is no longer needed.
+          if ((!seen)) && [[ -n "$session" ]]; then
+            jq -n --arg s "$session" '{session_id: $s}' | "$(dirname "$SELF")/notify.sh" close >/dev/null 2>&1
+          fi
           seen=1
         elif ((seen)); then
           alive && set_fmt "✳ 💤 $(topic "$transcript" "$cwd")"
@@ -101,14 +106,15 @@ start_worker() {
   [[ -n "$cpid" ]] || return 0
   mkdir -p "$RUN"
   # Pid file is written by the worker's parent shell (same pid after exec) before its first check.
-  setsid bash -c 'echo "$$:$2" >"$1"; exec "$3" _worker "$2" "$4" "$5" "$6"' _ \
-    "$PIDF" "$1" "$SELF" "$cpid" "$transcript" "$cwd" </dev/null >/dev/null 2>&1 &
+  setsid bash -c 'echo "$$:$2" >"$1"; exec "$3" _worker "$2" "$4" "$5" "$6" "$7"' _ \
+    "$PIDF" "$1" "$SELF" "$cpid" "$transcript" "$cwd" "$session" </dev/null >/dev/null 2>&1 &
 }
 
 state=${1:-}
 input=$(cat)
 transcript=$(jq -r '.transcript_path // empty' <<<"$input" 2>/dev/null)
 cwd=$(jq -r '.cwd // empty' <<<"$input" 2>/dev/null)
+session=$(jq -r '.session_id // empty' <<<"$input" 2>/dev/null)
 
 if [[ "$state" == notify ]]; then
   case "$(jq -r '.notification_type // empty' <<<"$input" 2>/dev/null)" in
