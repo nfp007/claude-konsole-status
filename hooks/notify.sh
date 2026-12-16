@@ -16,6 +16,12 @@ set -uo pipefail
 
 NDIR="${XDG_RUNTIME_DIR:-/tmp}/claude-notify"
 LOG="$HOME/.claude/hooks/notify.log"
+
+# Debug log, off by default: set CLAUDE_KONSOLE_STATUS_DEBUG=1 (e.g. in settings.json "env").
+log() {
+  [[ "${CLAUDE_KONSOLE_STATUS_DEBUG:-0}" == 1 ]] || return 0
+  echo "$(date -Is) $*" >>"$LOG"
+}
 SELF=$(readlink -f "$0")
 
 # Switch Konsole to this session's tab and bring its window to the front.
@@ -66,14 +72,14 @@ if [[ "${1:-}" == _listen ]]; then
           [[ -f "$IDF" ]] || break                    # closed by a new prompt / session end
           [[ "$cid" == "$(cat "$IDF" 2>/dev/null)" ]] || continue
           if [[ "$kind" == action ]]; then
-            echo "$(date -Is) clicked id=$cid action=$b session=$session" >>"$LOG"
+            log "clicked id=$cid action=$b session=$session"
             rm -f "$IDF" "$HISTF" "$HOLDF"
             focus_tab
             qdbus6 org.freedesktop.Notifications /org/freedesktop/Notifications \
               org.freedesktop.Notifications.CloseNotification "$cid" >/dev/null 2>&1
             break
           fi
-          echo "$(date -Is) closed id=$cid reason=$b session=$session" >>"$LOG"
+          log "closed id=$cid reason=$b session=$session"
           if [[ "$b" == 2 ]]; then
             rm -f "$IDF" "$HISTF" "$HOLDF"
             break
@@ -184,10 +190,10 @@ watching() {
 }
 
 if watching; then
-  echo "$(date -Is) $event [$name] suppressed (watching)" >>"$LOG"
+  log "$event [$name] suppressed (watching)"
   exit 0
 fi
-echo "$(date -Is) $event [$name] notified" >>"$LOG"
+log "$event [$name] notified"
 
 case "$event" in
   Notification)

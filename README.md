@@ -1,5 +1,7 @@
 # claude-konsole-status
 
+[![shellcheck](https://github.com/nfp007/claude-konsole-status/actions/workflows/shellcheck.yml/badge.svg)](https://github.com/nfp007/claude-konsole-status/actions/workflows/shellcheck.yml)
+
 Claude Code session status in KDE Konsole tab titles and Plasma notifications.
 
 ### Konsole tab titles
@@ -41,8 +43,13 @@ Konsole to that session's tab and closes it.
 ## Install
 
 ```
+git clone https://github.com/nfp007/claude-konsole-status.git
+cd claude-konsole-status
 ./install.sh
 ```
+
+Claude Code sessions that are already running pick up the hooks on their next event.
+If one does not, open `/hooks` in it once, or restart it.
 
 - Symlinks `hooks/*.sh` into `~/.claude/hooks/`. An existing different file is kept as `<file>.pre-install-<ts>`.
 - Merges `hooks.json` into `~/.claude/settings.json`. This is idempotent: entries are matched by the command after `.claude/hooks/`, and other hooks are untouched. A backup is written only on change.
@@ -73,6 +80,28 @@ Tested on: KDE Plasma 6.6.7 (Wayland), Konsole 25.12.3, Claude Code 2.1.348.
   - `ActionInvoked`: Konsole `setCurrentSession`, KWin script to activate the window, close the notification.
   - `NotificationClosed` reason 2 (dismissed): clear the history.
   - Reason 1 (expired into history): keep it.
+
+## Known limitations
+
+- Konsole and KDE Plasma 6 only. Tested on Wayland; X11 is untested.
+- With several Konsole windows, the window to raise is matched by its caption (the current tab title). Untested.
+- After a Konsole restart, notifications sent before it can no longer switch tabs; a click only closes them.
+- An interrupted turn (Esc) probably does not fire `Stop`: the spinner then keeps rotating until the next event.
+- If Claude Code is killed hard (no `SessionEnd`), its notification stays open until closed by hand.
+- The "user is watching this tab" check runs a KWin script and reads its output from the systemd user journal (`journalctl --user`).
+- Konsole blocks "security sensitive" D-Bus calls by default; this project uses only the allowed ones (tab title, current tab).
+
+## Troubleshooting
+
+| What | Where / how |
+|---|---|
+| Are the hooks loaded? | `/hooks` in a Claude Code session lists them; `jq '.hooks' ~/.claude/settings.json` |
+| Debug log | off by default; set `"env": { "CLAUDE_KONSOLE_STATUS_DEBUG": "1" }` in `~/.claude/settings.json`, then read `~/.claude/hooks/notify.log` (notified / suppressed / clicked / closed with reason) |
+| Runtime state | `$XDG_RUNTIME_DIR/claude-tab-status/` (tab workers), `$XDG_RUNTIME_DIR/claude-notify/` (notification id, history, holder, listener) |
+| Background processes | `pgrep -af 'tab-status.sh _worker\|notify.sh _listen'` |
+| Tab still shows `dir : program` | the profile's tab title format is not `%w`: rerun `./install.sh` and restart Konsole, or set it under Settings → Edit Profile → Tabs |
+| No notification while you look at the tab | intended: notifications are suppressed for the tab you are viewing |
+| Turn everything off | `./uninstall.sh` |
 
 ## License
 
