@@ -2,9 +2,21 @@
 
 Claude Code session status in KDE Konsole tab titles and Plasma notifications.
 
-![Konsole tabs with Claude session status](docs/tabs.png)
+### Konsole tab titles
 
-![Plasma notifications with per-session event history](docs/notifications.png)
+Each tab running Claude Code shows `✳ <status> <topic>`: here ✅ finished, ❓ question,
+❗ permission needed, 💤 idle (finished and already seen). While Claude works, the
+status is a half circle rotating once per second (◐ ◓ ◑ ◒).
+
+![Konsole tab bar: four Claude sessions showing finished, question, permission and idle status](docs/tabs.png)
+
+### Desktop notifications
+
+One notification per session, updated in place: the title shows the latest status,
+the body lists the session's events, newest first. Clicking a notification switches
+Konsole to that session's tab and closes it.
+
+![Two Plasma notifications: release-notes with three history lines, deploy-api with one question](docs/notifications.png)
 
 ## Behaviour
 
