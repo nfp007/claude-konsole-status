@@ -171,7 +171,7 @@ watching() {
   [[ "$(qdbus6 "$KONSOLE_DBUS_SERVICE" "$KONSOLE_DBUS_WINDOW" org.kde.konsole.Window.currentSession 2>/dev/null)" \
      == "${KONSOLE_DBUS_SESSION##*/}" ]] || return 1
 
-  local kpid marker js id out i
+  local kpid marker js id out
   kpid=$(busctl --user status "$KONSOLE_DBUS_SERVICE" 2>/dev/null | sed -n 's/^PID=//p')
   [[ -n "$kpid" ]] || return 1
   marker="ccfocus-$$-$RANDOM"
