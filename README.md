@@ -38,6 +38,8 @@ Claude Code session status in KDE Konsole tab titles and Plasma notifications.
 
 KDE Plasma 6 (KWin scripting, notification server), Konsole, `qdbus6`, `jq`, `notify-send` ≥ 0.8 (`-p`, `-r`, `-A`), `dbus-monitor`, `busctl`, `kreadconfig6`/`kwriteconfig6`, `journalctl`.
 
+Tested on: KDE Plasma 6.6.7 (Wayland), Konsole 25.12.3, Claude Code 2.1.348.
+
 ## How it works
 
 `hooks/tab-status.sh` (tab title):
@@ -55,3 +57,7 @@ KDE Plasma 6 (KWin scripting, notification server), Konsole, `qdbus6`, `jq`, `no
   - `ActionInvoked`: Konsole `setCurrentSession`, KWin script to activate the window, close the notification.
   - `NotificationClosed` reason 2 (dismissed): clear the history.
   - Reason 1 (expired into history): keep it.
+
+## License
+
+[MIT](LICENSE)
