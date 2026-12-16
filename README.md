@@ -4,11 +4,11 @@ Claude Code session status in KDE Konsole tab titles and Plasma notifications.
 
 ### Konsole tab titles
 
-Each tab running Claude Code shows `✳ <status> <topic>`: here ✅ finished, ❓ question,
-❗ permission needed, 💤 idle (finished and already seen). While Claude works, the
-status is a half circle rotating once per second (◐ ◓ ◑ ◒).
+Each tab running Claude Code shows `✳ <status> <topic>`. From left to right:
+◐ working (a half circle rotating once per second: ◐ ◓ ◑ ◒), ✅ finished,
+❓ question, ❗ permission needed, 💤 idle (finished and already seen).
 
-![Konsole tab bar: four Claude sessions showing finished, question, permission and idle status](docs/tabs.png)
+![Konsole tab bar: five Claude sessions showing working, finished, question, permission and idle status](docs/tabs.png)
 
 ### Desktop notifications
 
