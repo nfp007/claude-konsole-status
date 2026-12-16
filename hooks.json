@@ -1,0 +1,14 @@
+[
+  { "event": "UserPromptSubmit", "command": "~/.claude/hooks/tab-status.sh working", "timeout": 5 },
+  { "event": "UserPromptSubmit", "command": "~/.claude/hooks/notify.sh close", "timeout": 5 },
+  { "event": "PostToolUse", "matcher": "*", "command": "~/.claude/hooks/tab-status.sh working", "timeout": 5 },
+  { "event": "PermissionRequest", "matcher": "*", "command": "~/.claude/hooks/tab-status.sh attention", "timeout": 5 },
+  { "event": "PreToolUse", "matcher": "AskUserQuestion", "command": "~/.claude/hooks/tab-status.sh question", "timeout": 5 },
+  { "event": "Notification", "command": "~/.claude/hooks/notify.sh", "timeout": 15 },
+  { "event": "Notification", "command": "~/.claude/hooks/tab-status.sh notify", "timeout": 5 },
+  { "event": "Stop", "command": "~/.claude/hooks/notify.sh", "timeout": 15 },
+  { "event": "Stop", "command": "~/.claude/hooks/tab-status.sh done", "timeout": 5 },
+  { "event": "SessionStart", "matcher": "startup|resume|clear", "command": "~/.claude/hooks/tab-status.sh idle", "timeout": 5 },
+  { "event": "SessionEnd", "command": "~/.claude/hooks/tab-status.sh end", "timeout": 5 },
+  { "event": "SessionEnd", "command": "~/.claude/hooks/notify.sh close", "timeout": 5 }
+]
