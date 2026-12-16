@@ -1,3 +1,5 @@
+<img src="icon.svg" alt="" width="80" align="right">
+
 # claude-konsole-status
 
 [![shellcheck](https://github.com/nfp007/claude-konsole-status/actions/workflows/shellcheck.yml/badge.svg)](https://github.com/nfp007/claude-konsole-status/actions/workflows/shellcheck.yml)

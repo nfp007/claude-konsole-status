@@ -23,6 +23,7 @@ log() {
   echo "$(date -Is) $*" >>"$LOG"
 }
 SELF=$(readlink -f "$0")
+ICON="$(dirname "$SELF")/../icon.svg"   # repo root; resolved through the ~/.claude/hooks symlink
 
 # Switch Konsole to this session's tab and bring its window to the front.
 # Konsole env comes from the Claude process the listener was started from.
@@ -128,7 +129,9 @@ send() {
   # a detached notify-send -A ("holder") keeps it clickable; "default" = click on the body.
   # A new holder replaces the notification in place, then the previous holder is stopped.
   local out="$NDIR/$session.out.$$" hp oh
-  setsid notify-send -p ${old:+-r "$old"} -u "$urgency" -a 'Claude Code' \
+  local icon=()
+  [[ -r "$ICON" ]] && icon=(-i "$(readlink -f "$ICON")")
+  setsid notify-send -p ${old:+-r "$old"} -u "$urgency" -a 'Claude Code' "${icon[@]}" \
     -A default='Go to tab' "$title" "$body" </dev/null >"$out" 2>/dev/null &
   hp=$!
   for _ in {1..30}; do
