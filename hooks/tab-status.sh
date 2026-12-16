@@ -106,6 +106,7 @@ start_worker() {
   [[ -n "$cpid" ]] || return 0
   mkdir -p "$RUN"
   # Pid file is written by the worker's parent shell (same pid after exec) before its first check.
+  # shellcheck disable=SC2016  # $$ and $1.. are expanded by the inner bash -c, not here
   setsid bash -c 'echo "$$:$2" >"$1"; exec "$3" _worker "$2" "$4" "$5" "$6" "$7"' _ \
     "$PIDF" "$1" "$SELF" "$cpid" "$transcript" "$cwd" "$session" </dev/null >/dev/null 2>&1 &
 }

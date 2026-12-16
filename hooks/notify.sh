@@ -53,7 +53,7 @@ if [[ "${1:-}" == _listen ]]; then
   session=$2
   IDF="$NDIR/$session.id" HISTF="$NDIR/$session.hist" LISTENF="$NDIR/$session.listen" HOLDF="$NDIR/$session.hold"
   exec </dev/null
-  state=0 kind= cid=
+  state=0 kind='' cid=''
   # Signal bodies: NotificationClosed = uint32 id, uint32 reason; ActionInvoked = uint32 id, string key.
   while read -r a b; do
     case "$a" in
@@ -127,11 +127,11 @@ send() {
   # Plasma shows a notification with actions only while its sender stays on the bus:
   # a detached notify-send -A ("holder") keeps it clickable; "default" = click on the body.
   # A new holder replaces the notification in place, then the previous holder is stopped.
-  local out="$NDIR/$session.out.$$" hp i oh
+  local out="$NDIR/$session.out.$$" hp oh
   setsid notify-send -p ${old:+-r "$old"} -u "$urgency" -a 'Claude Code' \
     -A default='Go to tab' "$title" "$body" </dev/null >"$out" 2>/dev/null &
   hp=$!
-  for i in {1..30}; do
+  for _ in {1..30}; do
     new=$(head -1 "$out" 2>/dev/null)
     [[ "$new" =~ ^[0-9]+$ ]] && break
     sleep 0.1
@@ -181,7 +181,7 @@ watching() {
   [[ -n "$id" ]] && qdbus6 org.kde.KWin "/Scripting/Script$id" org.kde.kwin.Script.run >/dev/null 2>&1
   qdbus6 org.kde.KWin /Scripting org.kde.kwin.Scripting.unloadScript "$marker" >/dev/null 2>&1
   rm -f "$js"
-  for i in 1 2 3 4 5; do
+  for _ in 1 2 3 4 5; do
     out=$(journalctl --user --since "-30s" -o cat 2>/dev/null | grep -m1 "$marker" | awk '{print $NF}')
     [[ -n "$out" ]] && break
     sleep 0.1
