@@ -2,6 +2,10 @@
 
 Claude Code session status in KDE Konsole tab titles and Plasma notifications.
 
+![Konsole tabs with Claude session status](docs/tabs.png)
+
+![Plasma notifications with per-session event history](docs/notifications.png)
+
 ## Behaviour
 
 | Event | Konsole tab title | Notification (critical, stays until closed) |
